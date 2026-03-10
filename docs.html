@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>API Reference — DennisCreatives API</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:       #08090f;
+  --s1:       #0d0f1a;
+  --s2:       #13152a;
+  --s3:       #181b30;
+  --border:   rgba(255,255,255,.06);
+  --border2:  rgba(255,255,255,.12);
+  --gold:     #f59e0b;
+  --gold2:    #fbbf24;
+  --teal:     #10b981;
+  --blue:     #60a5fa;
+  --red:      #f87171;
+  --purple:   #c084fc;
+  --orange:   #fb923c;
+  --text:     #e4e9f7;
+  --muted:    #525978;
+  --muted2:   #818ab4;
+  --ff:       'Instrument Sans', sans-serif;
+  --ff-mono:  'IBM Plex Mono', monospace;
+  --nav-w:    280px;
+  --right-w:  420px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--ff);background:var(--bg);color:var(--text);display:flex;min-height:100vh;overflow:hidden}
+
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:4px}
+
+/* ── LEFT NAV ─────────────────────────────────────────── */
+.doc-nav{
+  width:var(--nav-w);min-width:var(--nav-w);
+  height:100vh;overflow-y:auto;
+  background:var(--s1);border-right:1px solid var(--border);
+  display:flex;flex-direction:column;
+  position:sticky;top:0;
+}
+.nav-header{
+  padding:20px;border-bottom:1px solid var(--border);
+  position:sticky;top:0;background:var(--s1);z-index:10;
+}
+.nav-logo{
+  display:flex;align-items:center;gap:10px;
+  font-family:var(--ff);font-size:.95rem;font-weight:700;
+  text-decoration:none;color:var(--text);margin-bottom:12px;
+}
+.nav-logo-dot{width:28px;height:28px;border-radius:7px;background:var(--gold);display:flex;align-items:center;justify-content:center;font-size:.75rem}
+.search-box{
+  width:100%;padding:8px 12px;
+  background:rgba(255,255,255,.04);border:1px solid var(--border2);
+  border-radius:7px;color:var(--text);font-family:var(--ff);font-size:.8rem;
+  outline:none;
+}
+.search-box::placeholder{color:var(--muted)}
+.search-box:focus{border-color:var(--gold)}
+
+.api-switcher{display:flex;margin:12px 16px;gap:4px;background:rgba(255,255,255,.04);border-radius:8px;padding:3px}
+.api-sw-btn{
+  flex:1;padding:6px 0;border:none;border-radius:6px;
+  font-family:var(--ff);font-size:.72rem;font-weight:600;cursor:pointer;
+  background:transparent;color:var(--muted2);transition:all .2s;
+}
+.api-sw-btn.active{background:var(--s3);color:var(--text)}
+
+.nav-section{
+  font-size:.6rem;font-weight:700;text-transform:uppercase;letter-spacing:.12em;
+  color:var(--muted);padding:16px 20px 6px;
+}
+.nav-endpoint{
+  display:flex;align-items:center;gap:8px;
+  padding:7px 20px;font-size:.8rem;cursor:pointer;
+  border-left:2px solid transparent;transition:all .15s;
+  border:none;background:none;width:100%;text-align:left;color:var(--muted2);
+}
+.nav-endpoint:hover{background:rgba(255,255,255,.03);color:var(--text)}
+.nav-endpoint.active{
+  background:rgba(245,158,11,.07);
+  border-left:2px solid var(--gold);
+  color:var(--gold);font-weight:600;
+}
+.badge{
+  font-size:.55rem;font-weight:700;padding:2px 6px;border-radius:3px;flex-shrink:0;
+}
+.b-get   {background:rgba(16,185,129,.15);color:var(--teal)}
+.b-post  {background:rgba(245,158,11,.15);color:var(--gold)}
+.b-put   {background:rgba(96,165,250,.15);color:var(--blue)}
+.b-del   {background:rgba(248,113,113,.15);color:var(--red)}
+.b-patch {background:rgba(192,132,252,.15);color:var(--purple)}
+
+/* ── MIDDLE: DOC CONTENT ──────────────────────────────── */
+.doc-content{
+  flex:1;height:100vh;overflow-y:auto;
+}
+.endpoint-section{
+  padding:40px 40px;
+  border-bottom:1px solid var(--border);
+  scroll-margin-top:0;
+}
+.ep-header{
+  display:flex;align-items:flex-start;gap:14px;
+  margin-bottom:20px;flex-wrap:wrap;
+}
+.ep-badge{
+  font-size:.75rem;font-weight:700;padding:5px 12px;border-radius:6px;flex-shrink:0;margin-top:2px;
+}
+.ep-path{font-family:var(--ff-mono);font-size:1.1rem;font-weight:600;color:var(--text);word-break:break-all}
+.ep-desc{color:var(--muted2);font-size:.9rem;line-height:1.6;margin-bottom:20px}
+
+/* Params table */
+.param-table{width:100%;border-collapse:collapse;font-size:.82rem;margin-bottom:20px}
+.param-table th{
+  text-align:left;padding:8px 12px;
+  font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;
+  color:var(--muted);border-bottom:1px solid var(--border);background:rgba(255,255,255,.02);
+}
+.param-table td{padding:10px 12px;border-bottom:1px solid var(--border);vertical-align:top}
+.param-table tr:last-child td{border-bottom:none}
+.p-name{font-family:var(--ff-mono);font-size:.8rem;color:var(--blue)}
+.p-type{font-family:var(--ff-mono);font-size:.72rem;color:var(--orange);background:rgba(251,146,60,.08);padding:2px 6px;border-radius:4px}
+.p-req{font-size:.65rem;padding:2px 7px;border-radius:99px;font-weight:700}
+.p-req.yes{background:rgba(248,113,113,.1);color:var(--red)}
+.p-req.no{background:rgba(255,255,255,.05);color:var(--muted)}
+.p-desc{color:var(--muted2);font-size:.8rem;line-height:1.5}
+
+/* Code blocks */
+.code-block{
+  background:#07080f;border:1px solid rgba(255,255,255,.07);
+  border-radius:8px;overflow:hidden;margin-bottom:16px;
+}
+.code-block-header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:8px 14px;background:rgba(255,255,255,.03);border-bottom:1px solid var(--border);
+}
+.code-label{font-size:.65rem;font-weight:600;text-transform:uppercase;letter-spacing:.09em;color:var(--muted)}
+.copy-btn{
+  font-size:.65rem;color:var(--muted);background:none;border:none;cursor:pointer;
+  padding:3px 8px;border-radius:4px;transition:all .2s;font-family:var(--ff);
+}
+.copy-btn:hover{color:var(--text);background:rgba(255,255,255,.06)}
+.code-body{
+  padding:16px;font-family:var(--ff-mono);font-size:.78rem;line-height:1.8;
+  overflow-x:auto;white-space:pre;
+}
+.token-kw    {color:#7dd3fc}
+.token-str   {color:#86efac}
+.token-num   {color:var(--orange)}
+.token-key   {color:var(--gold2)}
+.token-bool  {color:#c084fc}
+.token-null  {color:var(--muted)}
+.token-cmt   {color:var(--muted);font-style:italic}
+.token-fn    {color:#93c5fd}
+.token-teal  {color:var(--teal)}
+
+/* Response preview */
+.response-tabs{display:flex;gap:0;border-bottom:1px solid var(--border)}
+.resp-tab{
+  padding:8px 16px;font-size:.75rem;font-weight:600;font-family:var(--ff);
+  cursor:pointer;border:none;background:none;color:var(--muted);
+  border-bottom:2px solid transparent;transition:all .2s;
+}
+.resp-tab.active{color:var(--teal);border-bottom-color:var(--teal)}
+.resp-body{padding:16px;font-family:var(--ff-mono);font-size:.76rem;line-height:1.8;max-height:320px;overflow-y:auto;white-space:pre-wrap}
+
+/* Section headings */
+.section-heading{
+  font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.12em;
+  color:var(--muted);margin-bottom:10px;
+}
+
+/* ── RIGHT: PLAYGROUND ────────────────────────────────── */
+.playground{
+  width:var(--right-w);min-width:var(--right-w);
+  height:100vh;overflow-y:auto;
+  background:var(--s1);border-left:1px solid var(--border);
+  display:flex;flex-direction:column;
+}
+.play-header{
+  padding:16px 20px;border-bottom:1px solid var(--border);
+  background:var(--s1);position:sticky;top:0;z-index:10;
+}
+.play-header h3{font-size:.9rem;font-weight:700;margin-bottom:4px}
+.play-header p{font-size:.75rem;color:var(--muted2)}
+
+.play-body{padding:20px;display:flex;flex-direction:column;gap:14px;flex:1}
+
+.play-group label{
+  display:block;font-size:.62rem;font-weight:700;
+  text-transform:uppercase;letter-spacing:.1em;
+  color:var(--muted);margin-bottom:6px;
+}
+.play-input,.play-select{
+  width:100%;padding:9px 12px;
+  background:rgba(255,255,255,.04);border:1px solid var(--border2);
+  border-radius:7px;color:var(--text);font-family:var(--ff-mono);font-size:.78rem;
+  outline:none;transition:border .2s;
+}
+.play-input:focus,.play-select:focus{border-color:var(--gold)}
+.play-select option{background:var(--s2)}
+
+.play-url-bar{
+  display:flex;align-items:stretch;gap:0;
+  background:rgba(255,255,255,.04);border:1px solid var(--border2);
+  border-radius:7px;overflow:hidden;
+  font-family:var(--ff-mono);font-size:.78rem;
+}
+.play-method-badge{
+  padding:0 12px;display:flex;align-items:center;
+  font-size:.65rem;font-weight:700;flex-shrink:0;
+  border-right:1px solid var(--border2);
+}
+.play-url-text{flex:1;padding:9px 10px;background:transparent;border:none;color:var(--text);font-family:var(--ff-mono);font-size:.78rem;outline:none;min-width:0}
+
+.send-btn{
+  width:100%;padding:11px;border:none;border-radius:8px;
+  background:var(--gold);color:#08090f;
+  font-family:var(--ff);font-size:.875rem;font-weight:700;
+  cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:8px;
+}
+.send-btn:hover{background:var(--gold2)}
+.send-btn.loading{opacity:.7;cursor:wait}
+
+.play-response{
+  background:#07080f;border:1px solid var(--border);
+  border-radius:8px;overflow:hidden;flex:1;display:flex;flex-direction:column;
+}
+.play-resp-header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:8px 14px;border-bottom:1px solid var(--border);
+  font-size:.72rem;
+}
+.resp-status-dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px}
+.status-ok{background:var(--teal);box-shadow:0 0 6px rgba(16,185,129,.5)}
+.status-err{background:var(--red)}
+.play-resp-body{
+  padding:14px;font-family:var(--ff-mono);font-size:.72rem;line-height:1.8;
+  overflow:auto;flex:1;min-height:200px;max-height:400px;
+  white-space:pre-wrap;word-break:break-all;
+}
+
+/* ── Intro ────────────────────────────────────────────── */
+.intro-section{
+  padding:40px;border-bottom:1px solid var(--border);
+}
+.intro-section h1{
+  font-size:1.8rem;font-weight:700;margin-bottom:12px;
+}
+.intro-section p{color:var(--muted2);line-height:1.7;margin-bottom:16px;font-size:.95rem}
+.intro-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px}
+.intro-card{
+  background:var(--s2);border:1px solid var(--border);border-radius:8px;
+  padding:16px;
+}
+.intro-card h4{font-size:.82rem;font-weight:700;margin-bottom:6px}
+.intro-card p{font-size:.76rem;color:var(--muted2);line-height:1.5}
+.alert{
+  display:flex;gap:10px;padding:12px 16px;border-radius:8px;
+  font-size:.82rem;line-height:1.5;margin-bottom:16px;
+}
+.alert-info{background:rgba(96,165,250,.08);border:1px solid rgba(96,165,250,.15);color:#93c5fd}
+.alert-warn{background:rgba(245,158,11,.07);border:1px solid rgba(245,158,11,.15);color:var(--gold2)}
+
+@media(max-width:1200px){.playground{display:none}}
+@media(max-width:900px){.doc-nav{width:200px;min-width:200px}}
+</style>
+</head>
+<body>
+
+<!-- LEFT NAV -->
+<nav class="doc-nav">
+  <div class="nav-header">
+    <a href="index.html" class="nav-logo">
+      <div class="nav-logo-dot">⚡</div>
+      API Reference
+    </a>
+    <input type="text" class="search-box" placeholder="Search endpoints...">
+  </div>
+
+  <div class="api-switcher">
+    <button class="api-sw-btn active" onclick="switchApi('quotes',this)">💬 Quotes</button>
+    <button class="api-sw-btn" onclick="switchApi('ecom',this)">🛒 E-Com</button>
+  </div>
+
+  <div id="nav-content">
+    <!-- Quotes API nav -->
+    <div id="nav-quotes">
+      <div class="nav-section">Getting Started</div>
+      <button class="nav-endpoint active" onclick="scrollTo('intro')">📋 Introduction</button>
+      <button class="nav-endpoint" onclick="scrollTo('auth-overview')">🔐 Authentication</button>
+
+      <div class="nav-section">Quotes</div>
+      <button class="nav-endpoint" onclick="scrollTo('q-list');setPlay('GET','/quotes?page=1&per_page=10')"><span class="badge b-get">GET</span> List Quotes</button>
+      <button class="nav-endpoint" onclick="scrollTo('q-random');setPlay('GET','/quotes/random?count=1')"><span class="badge b-get">GET</span> Random Quote</button>
+      <button class="nav-endpoint" onclick="scrollTo('q-featured');setPlay('GET','/quotes/featured?limit=5')"><span class="badge b-get">GET</span> Featured</button>
+      <button class="nav-endpoint" onclick="scrollTo('q-search');setPlay('GET','/quotes/search?q=courage')"><span class="badge b-get">GET</span> Search</button>
+      <button class="nav-endpoint" onclick="scrollTo('q-single');setPlay('GET','/quotes/1')"><span class="badge b-get">GET</span> Get Quote</button>
+      <button class="nav-endpoint" onclick="scrollTo('q-like');setPlay('POST','/quotes/1/like')"><span class="badge b-post">POST</span> Like Quote</button>
+      <button class="nav-endpoint" onclick="scrollTo('q-create');setPlay('POST','/quotes')"><span class="badge b-post">POST</span> Create Quote</button>
+
+      <div class="nav-section">Authors</div>
+      <button class="nav-endpoint" onclick="scrollTo('a-list');setPlay('GET','/authors?per_page=10')"><span class="badge b-get">GET</span> List Authors</button>
+      <button class="nav-endpoint" onclick="scrollTo('a-single');setPlay('GET','/authors/rumi')"><span class="badge b-get">GET</span> Get Author</button>
+      <button class="nav-endpoint" onclick="scrollTo('a-quotes');setPlay('GET','/authors/rumi/quotes')"><span class="badge b-get">GET</span> Author Quotes</button>
+
+      <div class="nav-section">Categories</div>
+      <button class="nav-endpoint" onclick="scrollTo('c-list');setPlay('GET','/categories')"><span class="badge b-get">GET</span> List Categories</button>
+      <button class="nav-endpoint" onclick="scrollTo('c-quotes');setPlay('GET','/categories/wisdom/quotes')"><span class="badge b-get">GET</span> Category Quotes</button>
+
+      <div class="nav-section">Auth & Users</div>
+      <button class="nav-endpoint" onclick="scrollTo('auth-register');setPlay('POST','/auth/register')"><span class="badge b-post">POST</span> Register</button>
+      <button class="nav-endpoint" onclick="scrollTo('auth-login');setPlay('POST','/auth/login')"><span class="badge b-post">POST</span> Login</button>
+      <button class="nav-endpoint" onclick="scrollTo('auth-me');setPlay('GET','/auth/me')"><span class="badge b-get">GET</span> Me</button>
+      <button class="nav-endpoint" onclick="scrollTo('auth-refresh');setPlay('POST','/auth/refresh')"><span class="badge b-post">POST</span> Refresh Token</button>
+
+      <div class="nav-section">User Features</div>
+      <button class="nav-endpoint" onclick="scrollTo('u-favorites');setPlay('GET','/users/me/favorites')"><span class="badge b-get">GET</span> My Favorites</button>
+      <button class="nav-endpoint" onclick="scrollTo('u-collections');setPlay('GET','/users/me/collections')"><span class="badge b-get">GET</span> My Collections</button>
+
+      <div class="nav-section">Misc</div>
+      <button class="nav-endpoint" onclick="scrollTo('stats');setPlay('GET','/stats')"><span class="badge b-get">GET</span> Statistics</button>
+    </div>
+
+    <!-- E-Commerce nav -->
+    <div id="nav-ecom" style="display:none">
+      <div class="nav-section">Auth</div>
+      <button class="nav-endpoint" onclick="setPlay('POST','/auth/register')"><span class="badge b-post">POST</span> Register</button>
+      <button class="nav-endpoint" onclick="setPlay('POST','/auth/login')"><span class="badge b-post">POST</span> Login</button>
+
+      <div class="nav-section">Products</div>
+      <button class="nav-endpoint" onclick="setPlay('GET','/products?page=1')"><span class="badge b-get">GET</span> List Products</button>
+      <button class="nav-endpoint" onclick="setPlay('GET','/products/1')"><span class="badge b-get">GET</span> Get Product</button>
+      <button class="nav-endpoint" onclick="setPlay('POST','/products')"><span class="badge b-post">POST</span> Create Product</button>
+      <button class="nav-endpoint" onclick="setPlay('PUT','/products/1')"><span class="badge b-put">PUT</span> Update Product</button>
+      <button class="nav-endpoint" onclick="setPlay('DELETE','/products/1')"><span class="badge b-del">DEL</span> Delete Product</button>
+
+      <div class="nav-section">Cart</div>
+      <button class="nav-endpoint" onclick="setPlay('GET','/cart')"><span class="badge b-get">GET</span> View Cart</button>
+      <button class="nav-endpoint" onclick="setPlay('POST','/cart/items')"><span class="badge b-post">POST</span> Add Item</button>
+      <button class="nav-endpoint" onclick="setPlay('PUT','/cart/items/1')"><span class="badge b-put">PUT</span> Update Item</button>
+      <button class="nav-endpoint" onclick="setPlay('DELETE','/cart/items/1')"><span class="badge b-del">DEL</span> Remove Item</button>
+      <button class="nav-endpoint" onclick="setPlay('DELETE','/cart')"><span class="badge b-del">DEL</span> Clear Cart</button>
+
+      <div class="nav-section">Orders</div>
+      <button class="nav-endpoint" onclick="setPlay('POST','/orders')"><span class="badge b-post">POST</span> Checkout</button>
+      <button class="nav-endpoint" onclick="setPlay('GET','/orders')"><span class="badge b-get">GET</span> My Orders</button>
+      <button class="nav-endpoint" onclick="setPlay('GET','/orders/ORD-ABC123')"><span class="badge b-get">GET</span> Get Order</button>
+      <button class="nav-endpoint" onclick="setPlay('POST','/orders/ORD-ABC123/cancel')"><span class="badge b-post">POST</span> Cancel Order</button>
+
+      <div class="nav-section">Payments</div>
+      <button class="nav-endpoint" onclick="setPlay('POST','/payments/mpesa/initiate')"><span class="badge b-post">POST</span> M-Pesa STK Push</button>
+      <button class="nav-endpoint" onclick="setPlay('POST','/payments/mpesa/callback')"><span class="badge b-post">POST</span> M-Pesa Callback</button>
+
+      <div class="nav-section">Wishlist & Reviews</div>
+      <button class="nav-endpoint" onclick="setPlay('GET','/wishlist')"><span class="badge b-get">GET</span> My Wishlist</button>
+      <button class="nav-endpoint" onclick="setPlay('POST','/wishlist')"><span class="badge b-post">POST</span> Add to Wishlist</button>
+      <button class="nav-endpoint" onclick="setPlay('GET','/products/1/reviews')"><span class="badge b-get">GET</span> Product Reviews</button>
+      <button class="nav-endpoint" onclick="setPlay('POST','/products/1/reviews')"><span class="badge b-post">POST</span> Add Review</button>
+
+      <div class="nav-section">Admin</div>
+      <button class="nav-endpoint" onclick="setPlay('GET','/admin/dashboard')"><span class="badge b-get">GET</span> Dashboard Stats</button>
+      <button class="nav-endpoint" onclick="setPlay('GET','/users')"><span class="badge b-get">GET</span> List Users</button>
+      <button class="nav-endpoint" onclick="setPlay('PATCH','/admin/orders/ORD-123/status')"><span class="badge b-patch">PATCH</span> Update Order Status</button>
+    </div>
+  </div>
+</nav>
+
+<!-- MIDDLE: DOC CONTENT -->
+<main class="doc-content" id="doc-main">
+
+  <!-- INTRO -->
+  <div class="intro-section" id="intro">
+    <h1>💬 Quotes API Reference</h1>
+    <p>Complete REST API documentation for DennisCreatives APIs. All responses are JSON. All endpoints support CORS. Authentication uses JWT Bearer tokens or API keys.</p>
+
+    <div class="alert alert-info">
+      📌 <strong>Base URL:</strong> <code style="font-family:var(--ff-mono);color:var(--gold)">https://your-api.railway.app/api/v1</code> — Replace with your deployed Railway or Render URL.
+    </div>
+    <div class="alert alert-warn">
+      🔑 <strong>Free tier:</strong> 500 requests/month. Include your API key in the <code style="font-family:var(--ff-mono)">X-API-Key</code> header on every request.
+    </div>
+
+    <div class="intro-grid">
+      <div class="intro-card">
+        <h4>🔐 Authentication</h4>
+        <p>Pass <code style="font-family:var(--ff-mono);font-size:.85em;color:var(--gold)">X-API-Key: qapi_...</code> in request headers, or use <code style="font-family:var(--ff-mono);font-size:.85em;color:var(--gold)">Authorization: Bearer &lt;jwt&gt;</code> after login.</p>
+      </div>
+      <div class="intro-card">
+        <h4>📄 Response Format</h4>
+        <p>All responses follow <code style="font-family:var(--ff-mono);font-size:.85em;color:var(--teal)">{success, message, data, meta?}</code>. Paginated responses include a <code style="font-family:var(--ff-mono);font-size:.85em">meta</code> object.</p>
+      </div>
+      <div class="intro-card">
+        <h4>📑 Pagination</h4>
+        <p>Use <code style="font-family:var(--ff-mono);font-size:.85em;color:var(--blue)">?page=1&per_page=20</code>. Default 20/page, max 100/page. Meta includes <code style="font-family:var(--ff-mono);font-size:.85em">total</code>, <code style="font-family:var(--ff-mono);font-size:.85em">last_page</code>.</p>
+      </div>
+      <div class="intro-card">
+        <h4>⚡ Rate Limits</h4>
+        <p>Free: 60 req/min, 500/month. Pro: 120 req/min, 50,000/month. 429 status when exceeded.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- GET /quotes -->
+  <div class="endpoint-section" id="q-list">
+    <div class="ep-header">
+      <span class="ep-badge b-get" style="font-size:.8rem;padding:5px 12px;border-radius:6px;font-family:var(--ff-mono);font-weight:700">GET</span>
+      <span class="ep-path">/quotes</span>
+    </div>
+    <p class="ep-desc">Returns a paginated list of all quotes. Filter by author, category, featured status, and language. Sort by newest, oldest, popularity, views, or random order.</p>
+
+    <div class="section-heading">Query Parameters</div>
+    <table class="param-table">
+      <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><span class="p-name">page</span></td><td><span class="p-type">integer</span></td><td><span class="p-req no">optional</span></td><td class="p-desc">Page number. Default: 1</td></tr>
+        <tr><td><span class="p-name">per_page</span></td><td><span class="p-type">integer</span></td><td><span class="p-req no">optional</span></td><td class="p-desc">Results per page. Default: 20, max: 100</td></tr>
+        <tr><td><span class="p-name">author</span></td><td><span class="p-type">string</span></td><td><span class="p-req no">optional</span></td><td class="p-desc">Filter by author slug. e.g. <code style="font-family:var(--ff-mono);font-size:.85em">rumi</code>, <code style="font-family:var(--ff-mono);font-size:.85em">albert-einstein</code></td></tr>
+        <tr><td><span class="p-name">category</span></td><td><span class="p-type">string</span></td><td><span class="p-req no">optional</span></td><td class="p-desc">Filter by category slug. e.g. <code style="font-family:var(--ff-mono);font-size:.85em">motivation</code>, <code style="font-family:var(--ff-mono);font-size:.85em">wisdom</code></td></tr>
+        <tr><td><span class="p-name">sort</span></td><td><span class="p-type">string</span></td><td><span class="p-req no">optional</span></td><td class="p-desc"><code style="font-family:var(--ff-mono);font-size:.85em">newest</code> | <code style="font-family:var(--ff-mono);font-size:.85em">oldest</code> | <code style="font-family:var(--ff-mono);font-size:.85em">popular</code> | <code style="font-family:var(--ff-mono);font-size:.85em">viewed</code> | <code style="font-family:var(--ff-mono);font-size:.85em">random</code></td></tr>
+        <tr><td><span class="p-name">featured</span></td><td><span class="p-type">boolean</span></td><td><span class="p-req no">optional</span></td><td class="p-desc">Show only featured quotes when set to <code style="font-family:var(--ff-mono);font-size:.85em">1</code></td></tr>
+        <tr><td><span class="p-name">lang</span></td><td><span class="p-type">string</span></td><td><span class="p-req no">optional</span></td><td class="p-desc">Language code. Default: <code style="font-family:var(--ff-mono);font-size:.85em">en</code></td></tr>
+      </tbody>
+    </table>
+
+    <div class="section-heading">Example Request</div>
+    <div class="code-block">
+      <div class="code-block-header"><span class="code-label">cURL</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+      <div class="code-body"><span class="token-fn">curl</span> <span class="token-str">-H</span> <span class="token-str">"X-API-Key: qapi_your_key"</span> \
+  <span class="token-str">"https://your-api.railway.app/api/v1/quotes?category=wisdom&sort=popular&per_page=5"</span></div>
+    </div>
+
+    <div class="section-heading">Response</div>
+    <div class="code-block">
+      <div class="code-block-header"><span class="code-label">200 OK</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+      <div class="code-body">{
+  <span class="token-key">"success"</span>: <span class="token-bool">true</span>,
+  <span class="token-key">"message"</span>: <span class="token-str">"Success"</span>,
+  <span class="token-key">"data"</span>: [
+    {
+      <span class="token-key">"id"</span>: <span class="token-num">35</span>,
+      <span class="token-key">"body"</span>: <span class="token-str">"The wound is the place where the light enters you."</span>,
+      <span class="token-key">"source"</span>: <span class="token-null">null</span>,
+      <span class="token-key">"is_featured"</span>: <span class="token-bool">true</span>,
+      <span class="token-key">"likes_count"</span>: <span class="token-num">42</span>,
+      <span class="token-key">"views_count"</span>: <span class="token-num">1284</span>,
+      <span class="token-key">"author"</span>: {
+        <span class="token-key">"name"</span>: <span class="token-str">"Rumi"</span>,
+        <span class="token-key">"slug"</span>: <span class="token-str">"rumi"</span>,
+        <span class="token-key">"profession"</span>: <span class="token-str">"Poet &amp; Mystic"</span>,
+        <span class="token-key">"nationality"</span>: <span class="token-str">"Persian"</span>
+      },
+      <span class="token-key">"categories"</span>: [<span class="token-str">"Wisdom"</span>, <span class="token-str">"Life"</span>, <span class="token-str">"Mindfulness"</span>]
+    }
+  ],
+  <span class="token-key">"meta"</span>: {
+    <span class="token-key">"current_page"</span>: <span class="token-num">1</span>,
+    <span class="token-key">"per_page"</span>: <span class="token-num">5</span>,
+    <span class="token-key">"total"</span>: <span class="token-num">48</span>,
+    <span class="token-key">"last_page"</span>: <span class="token-num">10</span>
+  }
+}</div>
+    </div>
+  </div>
+
+  <!-- GET /quotes/random -->
+  <div class="endpoint-section" id="q-random">
+    <div class="ep-header">
+      <span class="ep-badge b-get" style="font-size:.8rem;padding:5px 12px;border-radius:6px;font-family:var(--ff-mono);font-weight:700">GET</span>
+      <span class="ep-path">/quotes/random</span>
+    </div>
+    <p class="ep-desc">Returns one or more random quotes. Optionally filter by category or author. Perfect for quote-of-the-day features, splash screens, or daily motivation apps.</p>
+    <table class="param-table">
+      <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><span class="p-name">count</span></td><td><span class="p-type">integer</span></td><td><span class="p-req no">optional</span></td><td class="p-desc">Number of quotes to return. Default: 1, max: 20</td></tr>
+        <tr><td><span class="p-name">category</span></td><td><span class="p-type">string</span></td><td><span class="p-req no">optional</span></td><td class="p-desc">Filter by category slug</td></tr>
+        <tr><td><span class="p-name">author</span></td><td><span class="p-type">string</span></td><td><span class="p-req no">optional</span></td><td class="p-desc">Filter by author slug</td></tr>
+      </tbody>
+    </table>
+
+    <div class="section-heading">Example</div>
+    <div class="code-block">
+      <div class="code-block-header"><span class="code-label">JavaScript</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+      <div class="code-body"><span class="token-cmt">// Get 3 random wisdom quotes</span>
+<span class="token-kw">const</span> res = <span class="token-kw">await</span> <span class="token-fn">fetch</span>(
+  <span class="token-str">'https://your-api.railway.app/api/v1/quotes/random?count=3&category=wisdom'</span>,
+  { headers: { <span class="token-str">'X-API-Key'</span>: <span class="token-str">'qapi_your_key'</span> } }
+);
+<span class="token-kw">const</span> { data } = <span class="token-kw">await</span> res.<span class="token-fn">json</span>();
+data.<span class="token-fn">forEach</span>(q => console.<span class="token-fn">log</span>(q.body, <span class="token-str">'—'</span>, q.author.name));</div>
+    </div>
+  </div>
+
+  <!-- GET /quotes/search -->
+  <div class="endpoint-section" id="q-search">
+    <div class="ep-header">
+      <span class="ep-badge b-get" style="font-size:.8rem;padding:5px 12px;border-radius:6px;font-family:var(--ff-mono);font-weight:700">GET</span>
+      <span class="ep-path">/quotes/search</span>
+    </div>
+    <p class="ep-desc">Full-text search across quote bodies and author names. Returns paginated results ordered by popularity.</p>
+    <table class="param-table">
+      <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><span class="p-name">q</span></td><td><span class="p-type">string</span></td><td><span class="p-req yes">required</span></td><td class="p-desc">Search query. Minimum 2 characters.</td></tr>
+        <tr><td><span class="p-name">page</span></td><td><span class="p-type">integer</span></td><td><span class="p-req no">optional</span></td><td class="p-desc">Page number</td></tr>
+        <tr><td><span class="p-name">per_page</span></td><td><span class="p-type">integer</span></td><td><span class="p-req no">optional</span></td><td class="p-desc">Results per page</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- POST /auth/login -->
+  <div class="endpoint-section" id="auth-login">
+    <div class="ep-header">
+      <span class="ep-badge b-post" style="font-size:.8rem;padding:5px 12px;border-radius:6px;font-family:var(--ff-mono);font-weight:700">POST</span>
+      <span class="ep-path">/auth/login</span>
+    </div>
+    <p class="ep-desc">Authenticate with email and password. Returns a short-lived JWT access token (15 min) and a long-lived refresh token (30 days).</p>
+
+    <div class="section-heading">Request Body</div>
+    <table class="param-table">
+      <thead><tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><span class="p-name">email</span></td><td><span class="p-type">string</span></td><td><span class="p-req yes">required</span></td><td class="p-desc">User email address</td></tr>
+        <tr><td><span class="p-name">password</span></td><td><span class="p-type">string</span></td><td><span class="p-req yes">required</span></td><td class="p-desc">User password (min 8 chars)</td></tr>
+      </tbody>
+    </table>
+
+    <div class="section-heading">Example</div>
+    <div class="code-block">
+      <div class="code-block-header"><span class="code-label">cURL</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+      <div class="code-body"><span class="token-fn">curl</span> -X POST <span class="token-str">"https://your-api.railway.app/api/v1/auth/login"</span> \
+  -H <span class="token-str">"Content-Type: application/json"</span> \
+  -d '{
+    <span class="token-key">"email"</span>: <span class="token-str">"admin@quotes.co.ke"</span>,
+    <span class="token-key">"password"</span>: <span class="token-str">"Admin@1234"</span>
+  }'</div>
+    </div>
+
+    <div class="section-heading">Response</div>
+    <div class="code-block">
+      <div class="code-block-header"><span class="code-label">200 OK</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+      <div class="code-body">{
+  <span class="token-key">"success"</span>: <span class="token-bool">true</span>,
+  <span class="token-key">"message"</span>: <span class="token-str">"Login successful"</span>,
+  <span class="token-key">"data"</span>: {
+    <span class="token-key">"user"</span>: {
+      <span class="token-key">"id"</span>: <span class="token-num">1</span>,
+      <span class="token-key">"name"</span>: <span class="token-str">"Admin"</span>,
+      <span class="token-key">"email"</span>: <span class="token-str">"admin@quotes.co.ke"</span>,
+      <span class="token-key">"role"</span>: <span class="token-str">"admin"</span>,
+      <span class="token-key">"api_key"</span>: <span class="token-str">"qapi_demo_key_admin_2024"</span>
+    },
+    <span class="token-key">"access_token"</span>: <span class="token-str">"eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9..."</span>,
+    <span class="token-key">"refresh_token"</span>: <span class="token-str">"7a3f9b2c1d4e5f6a8b9c..."</span>,
+    <span class="token-key">"token_type"</span>: <span class="token-str">"Bearer"</span>,
+    <span class="token-key">"expires_in"</span>: <span class="token-num">900</span>
+  }
+}</div>
+    </div>
+  </div>
+
+  <!-- POST /quotes/{id}/like -->
+  <div class="endpoint-section" id="q-like">
+    <div class="ep-header">
+      <span class="ep-badge b-post" style="font-size:.8rem;padding:5px 12px;border-radius:6px;font-family:var(--ff-mono);font-weight:700">POST</span>
+      <span class="ep-path">/quotes/{id}/like</span>
+    </div>
+    <p class="ep-desc">Toggle like on a quote. Calling this endpoint adds a like if not already liked, or removes it if already liked. <strong>Requires authentication.</strong></p>
+
+    <div class="alert alert-warn" style="margin-top:0">
+      🔒 Requires <code style="font-family:var(--ff-mono)">Authorization: Bearer &lt;access_token&gt;</code> header.
+    </div>
+
+    <div class="section-heading">Path Parameters</div>
+    <table class="param-table">
+      <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><span class="p-name">id</span></td><td><span class="p-type">integer</span></td><td><span class="p-req yes">required</span></td><td class="p-desc">Quote ID to like/unlike</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- GET /stats -->
+  <div class="endpoint-section" id="stats">
+    <div class="ep-header">
+      <span class="ep-badge b-get" style="font-size:.8rem;padding:5px 12px;border-radius:6px;font-family:var(--ff-mono);font-weight:700">GET</span>
+      <span class="ep-path">/stats</span>
+    </div>
+    <p class="ep-desc">Returns live statistics about the API database — total quotes, authors, categories, most liked quote, most active author, and more. Public endpoint, no auth required.</p>
+
+    <div class="section-heading">Response</div>
+    <div class="code-block">
+      <div class="code-block-header"><span class="code-label">200 OK</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+      <div class="code-body">{
+  <span class="token-key">"success"</span>: <span class="token-bool">true</span>,
+  <span class="token-key">"data"</span>: {
+    <span class="token-key">"total_quotes"</span>:     <span class="token-num">300</span>,
+    <span class="token-key">"total_authors"</span>:    <span class="token-num">50</span>,
+    <span class="token-key">"total_categories"</span>: <span class="token-num">15</span>,
+    <span class="token-key">"total_users"</span>:      <span class="token-num">2</span>,
+    <span class="token-key">"total_likes"</span>:      <span class="token-num">0</span>,
+    <span class="token-key">"featured_quotes"</span>:  <span class="token-num">87</span>,
+    <span class="token-key">"top_author"</span>: {
+      <span class="token-key">"name"</span>: <span class="token-str">"Maya Angelou"</span>,
+      <span class="token-key">"quotes_count"</span>: <span class="token-num">8</span>
+    }
+  }
+}</div>
+    </div>
+  </div>
+
+  <!-- Error Reference -->
+  <div class="endpoint-section">
+    <h2 style="font-size:1.2rem;font-weight:700;margin-bottom:16px">⚠️ Error Reference</h2>
+    <table class="param-table">
+      <thead><tr><th>Status</th><th>Code</th><th>Meaning</th></tr></thead>
+      <tbody>
+        <tr><td><span style="color:var(--teal);font-family:var(--ff-mono)">200</span></td><td>OK</td><td class="p-desc">Successful request</td></tr>
+        <tr><td><span style="color:var(--teal);font-family:var(--ff-mono)">201</span></td><td>Created</td><td class="p-desc">Resource successfully created</td></tr>
+        <tr><td><span style="color:var(--gold);font-family:var(--ff-mono)">400</span></td><td>Bad Request</td><td class="p-desc">Invalid parameters or request body</td></tr>
+        <tr><td><span style="color:var(--red);font-family:var(--ff-mono)">401</span></td><td>Unauthorized</td><td class="p-desc">Missing or invalid API key / JWT token</td></tr>
+        <tr><td><span style="color:var(--red);font-family:var(--ff-mono)">403</span></td><td>Forbidden</td><td class="p-desc">Insufficient permissions (e.g. non-admin)</td></tr>
+        <tr><td><span style="color:var(--red);font-family:var(--ff-mono)">404</span></td><td>Not Found</td><td class="p-desc">Resource does not exist</td></tr>
+        <tr><td><span style="color:var(--red);font-family:var(--ff-mono)">422</span></td><td>Unprocessable</td><td class="p-desc">Validation failed — check the <code style="font-family:var(--ff-mono)">errors</code> field</td></tr>
+        <tr><td><span style="color:var(--red);font-family:var(--ff-mono)">429</span></td><td>Too Many Requests</td><td class="p-desc">Rate limit exceeded. Upgrade plan or wait.</td></tr>
+        <tr><td><span style="color:var(--red);font-family:var(--ff-mono)">500</span></td><td>Server Error</td><td class="p-desc">Something went wrong on our end. Contact support.</td></tr>
+      </tbody>
+    </table>
+
+    <div class="code-block" style="margin-top:16px">
+      <div class="code-block-header"><span class="code-label">Error Response Shape</span></div>
+      <div class="code-body">{
+  <span class="token-key">"success"</span>: <span class="token-bool">false</span>,
+  <span class="token-key">"message"</span>: <span class="token-str">"Validation failed"</span>,
+  <span class="token-key">"errors"</span>: {
+    <span class="token-key">"email"</span>: [<span class="token-str">"email is required"</span>],
+    <span class="token-key">"password"</span>: [<span class="token-str">"password must be at least 8 characters"</span>]
+  }
+}</div>
+    </div>
+  </div>
+
+</main>
+
+<!-- RIGHT: PLAYGROUND -->
+<aside class="playground">
+  <div class="play-header">
+    <h3>⚡ Try It Live</h3>
+    <p>Send real requests to your deployed API</p>
+  </div>
+
+  <div class="play-body">
+    <div class="play-group">
+      <label>API Base URL</label>
+      <input type="text" class="play-input" id="play-base" placeholder="https://your-api.railway.app/api/v1" value="">
+    </div>
+
+    <div class="play-group">
+      <label>API Key (optional for public endpoints)</label>
+      <input type="text" class="play-input" id="play-key" placeholder="qapi_your_key_here">
+    </div>
+
+    <div class="play-group">
+      <label>Request</label>
+      <div class="play-url-bar">
+        <span class="play-method-badge GET" id="play-method-badge">GET</span>
+        <input class="play-url-text" id="play-path" value="/quotes/random?count=1" placeholder="/quotes/random">
+      </div>
+    </div>
+
+    <div class="play-group" id="body-group" style="display:none">
+      <label>Request Body (JSON)</label>
+      <textarea class="play-input" id="play-body" style="height:100px;resize:vertical;font-size:.75rem" placeholder='{"key": "value"}'></textarea>
+    </div>
+
+    <div class="play-group">
+      <label>Method</label>
+      <select class="play-select" id="play-method" onchange="methodChanged()">
+        <option>GET</option><option>POST</option><option>PUT</option><option>PATCH</option><option>DELETE</option>
+      </select>
+    </div>
+
+    <button class="send-btn" id="send-btn" onclick="sendRequest()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+      Send Request
+    </button>
+
+    <div class="play-response">
+      <div class="play-resp-header">
+        <span id="play-status"><span class="resp-status-dot" style="background:var(--muted)"></span><span style="color:var(--muted)">Ready</span></span>
+        <span id="play-time" style="color:var(--muted);font-family:var(--ff-mono);font-size:.68rem"></span>
+      </div>
+      <div class="play-resp-body" id="play-resp">
+<span style="color:var(--muted)">// Response will appear here.
+// Enter your API URL and click Send.</span>
+      </div>
+    </div>
+
+    <div style="padding:10px 0;font-size:.73rem;color:var(--muted);text-align:center">
+      No API URL yet? <a href="https://railway.app" target="_blank" style="color:var(--gold);text-decoration:none">Deploy to Railway →</a>
+    </div>
+  </div>
+</aside>
+
+<script>
+// Read API param from URL
+const urlParams = new URLSearchParams(window.location.search);
+if (urlParams.get('api') === 'ecom') switchApi('ecom', document.querySelector('.api-sw-btn:last-child'));
+
+function switchApi(api, btn) {
+  document.querySelectorAll('.api-sw-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('nav-quotes').style.display = api === 'quotes' ? '' : 'none';
+  document.getElementById('nav-ecom').style.display = api === 'ecom' ? '' : 'none';
+
+  document.querySelector('.intro-section h1').textContent =
+    api === 'quotes' ? '💬 Quotes API Reference' : '🛒 E-Commerce API Reference';
+}
+
+function scrollTo(id) {
+  document.getElementById(id)?.scrollIntoView({behavior:'smooth'});
+  document.querySelectorAll('.nav-endpoint').forEach(b => b.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+}
+
+function setPlay(method, path) {
+  document.getElementById('play-method').value = method;
+  document.getElementById('play-path').value = path;
+  methodChanged();
+
+  const colors = {GET:'var(--teal)',POST:'var(--gold)',PUT:'var(--blue)',DELETE:'var(--red)',PATCH:'var(--purple)'};
+  const badge = document.getElementById('play-method-badge');
+  badge.textContent = method;
+  badge.style.color = colors[method] || 'var(--text)';
+
+  // Pre-fill request bodies
+  const bodies = {
+    'POST /auth/login': '{\n  "email": "admin@quotes.co.ke",\n  "password": "Admin@1234"\n}',
+    'POST /auth/register': '{\n  "name": "Your Name",\n  "email": "you@example.com",\n  "password": "Secure@1234"\n}',
+    'POST /quotes': '{\n  "body": "Your inspirational quote here.",\n  "author_id": 1,\n  "category_ids": [1, 3]\n}',
+    'POST /cart/items': '{\n  "product_id": 1,\n  "quantity": 2,\n  "variant_id": null\n}',
+    'POST /orders': '{\n  "address_id": 1,\n  "payment_method": "mpesa",\n  "coupon_code": null\n}',
+    'POST /payments/mpesa/initiate': '{\n  "order_ref": "ORD-ABC123",\n  "phone": "0729437395"\n}',
+  };
+  const bodyEl = document.getElementById('play-body');
+  const key = `${method} ${path.split('?')[0]}`;
+  if (bodies[key]) {
+    bodyEl.value = bodies[key];
+    document.getElementById('body-group').style.display = 'block';
+  }
+}
+
+function methodChanged() {
+  const method = document.getElementById('play-method').value;
+  const colors = {GET:'var(--teal)',POST:'var(--gold)',PUT:'var(--blue)',DELETE:'var(--red)',PATCH:'var(--purple)'};
+  const badge = document.getElementById('play-method-badge');
+  badge.textContent = method;
+  badge.style.color = colors[method] || 'var(--text)';
+  document.getElementById('body-group').style.display = ['POST','PUT','PATCH'].includes(method) ? 'block' : 'none';
+}
+
+async function sendRequest() {
+  const base   = document.getElementById('play-base').value.trim().replace(/\/$/, '');
+  const key    = document.getElementById('play-key').value.trim();
+  const path   = document.getElementById('play-path').value.trim();
+  const method = document.getElementById('play-method').value;
+  const body   = document.getElementById('play-body').value.trim();
+  const btn    = document.getElementById('send-btn');
+
+  if (!base) {
+    document.getElementById('play-resp').textContent = '// Please enter your API Base URL above.\n// Example: https://your-api.railway.app/api/v1';
+    return;
+  }
+
+  const url = base + path;
+  btn.classList.add('loading');
+  btn.textContent = 'Sending...';
+
+  const headers = {'Accept': 'application/json', 'Content-Type': 'application/json'};
+  if (key) headers['X-API-Key'] = key;
+
+  const opts = {method, headers};
+  if (body && ['POST','PUT','PATCH'].includes(method)) {
+    try { JSON.parse(body); opts.body = body; } catch(e) { /* invalid json */ }
+  }
+
+  const t0 = performance.now();
+  try {
+    const res  = await fetch(url, opts);
+    const ms   = Math.round(performance.now() - t0);
+    const data = await res.json();
+
+    const ok = res.ok;
+    document.getElementById('play-status').innerHTML = `
+      <span class="resp-status-dot ${ok?'status-ok':'status-err'}"></span>
+      <span style="color:${ok?'var(--teal)':'var(--red)'}">${res.status} ${res.statusText}</span>`;
+    document.getElementById('play-time').textContent = `${ms}ms`;
+    document.getElementById('play-resp').innerHTML = syntaxHighlight(JSON.stringify(data, null, 2));
+  } catch(e) {
+    document.getElementById('play-status').innerHTML = `<span class="resp-status-dot status-err"></span><span style="color:var(--red)">Connection Error</span>`;
+    document.getElementById('play-time').textContent = '';
+    document.getElementById('play-resp').textContent = `// Could not connect:\n// ${url}\n\n// Make sure your API is running and the URL is correct.`;
+  } finally {
+    btn.classList.remove('loading');
+    btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg> Send Request';
+  }
+}
+
+function syntaxHighlight(json) {
+  return json
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/("(\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+\-]?\d+)?)/g, m => {
+      let c = 'token-num';
+      if (/^"/.test(m)) { c = /:$/.test(m) ? 'token-key' : 'token-str'; }
+      else if (/true|false/.test(m)) c = 'token-bool';
+      else if (/null/.test(m)) c = 'token-null';
+      return `<span class="${c}">${m}</span>`;
+    });
+}
+
+function copyCode(btn) {
+  const code = btn.closest('.code-block').querySelector('.code-body').textContent;
+  navigator.clipboard?.writeText(code);
+  btn.textContent = '✅ Copied!';
+  setTimeout(() => btn.textContent = 'Copy', 1500);
+}
+
+// Search filter
+document.querySelector('.search-box').addEventListener('input', function() {
+  const q = this.value.toLowerCase();
+  document.querySelectorAll('.nav-endpoint').forEach(btn => {
+    btn.style.display = btn.textContent.toLowerCase().includes(q) ? '' : 'none';
+  });
+});
+</script>
+</body>
+</html>

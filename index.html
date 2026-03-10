@@ -1,0 +1,1324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DennisCreatives API — Developer Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Lato:wght@300;400;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:       #07070e;
+  --surface:  #0f0f1a;
+  --surface2: #16162b;
+  --border:   rgba(255,255,255,0.07);
+  --gold:     #f5a623;
+  --gold2:    #ffd166;
+  --teal:     #00d4aa;
+  --red:      #ff5a7e;
+  --text:     #e2e2f0;
+  --muted:    #6b6b8a;
+  --font-display: 'Playfair Display', Georgia, serif;
+  --font-body:    'Lato', sans-serif;
+  --font-mono:    'JetBrains Mono', monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: var(--font-body);
+  background: var(--bg);
+  color: var(--text);
+  overflow-x: hidden;
+  line-height: 1.6;
+}
+
+/* ── Noise overlay ─────────────────────────────────────────── */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.035'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 1000;
+  opacity: .5;
+}
+
+/* ── Nav ──────────────────────────────────────────────────── */
+nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 900;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 5vw;
+  height: 68px;
+  background: rgba(7,7,14,0.85);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border);
+}
+
+.logo {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--text);
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.logo-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--gold); display: inline-block; box-shadow: 0 0 10px var(--gold); }
+
+.nav-links { display: flex; align-items: center; gap: 32px; }
+.nav-links a { color: var(--muted); text-decoration: none; font-size: .875rem; font-weight: 700; letter-spacing: .04em; transition: color .2s; text-transform: uppercase; }
+.nav-links a:hover { color: var(--text); }
+
+.nav-cta {
+  display: flex; align-items: center; gap: 12px;
+}
+.btn-ghost-sm {
+  padding: 7px 18px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text);
+  font-size: .8rem;
+  font-weight: 700;
+  font-family: var(--font-body);
+  cursor: pointer;
+  transition: all .2s;
+  text-decoration: none;
+  letter-spacing: .04em;
+}
+.btn-ghost-sm:hover { border-color: var(--gold); color: var(--gold); }
+.btn-gold-sm {
+  padding: 7px 18px;
+  background: var(--gold);
+  border: none;
+  border-radius: 6px;
+  color: #07070e;
+  font-size: .8rem;
+  font-weight: 700;
+  font-family: var(--font-body);
+  cursor: pointer;
+  transition: all .2s;
+  text-decoration: none;
+  letter-spacing: .04em;
+}
+.btn-gold-sm:hover { background: var(--gold2); transform: translateY(-1px); }
+
+/* ── Hero ─────────────────────────────────────────────────── */
+.hero {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 120px 5vw 80px;
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-glow {
+  position: absolute;
+  width: 800px; height: 800px;
+  border-radius: 50%;
+  top: -200px; right: -200px;
+  background: radial-gradient(circle, rgba(245,166,35,.12) 0%, transparent 70%);
+  pointer-events: none;
+}
+.hero-glow2 {
+  position: absolute;
+  width: 600px; height: 600px;
+  border-radius: 50%;
+  bottom: -100px; left: -100px;
+  background: radial-gradient(circle, rgba(0,212,170,.08) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  background: rgba(245,166,35,.1);
+  border: 1px solid rgba(245,166,35,.25);
+  border-radius: 99px;
+  font-size: .75rem;
+  font-weight: 700;
+  color: var(--gold);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  margin-bottom: 32px;
+  animation: fadeUp .6s ease both;
+}
+.badge-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--gold); animation: pulse 2s infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+
+.hero h1 {
+  font-family: var(--font-display);
+  font-size: clamp(3rem, 7vw, 7rem);
+  font-weight: 900;
+  line-height: 1.02;
+  letter-spacing: -.02em;
+  max-width: 900px;
+  animation: fadeUp .6s .1s ease both;
+}
+.hero h1 em { font-style: normal; color: var(--gold); }
+.hero h1 span { color: var(--teal); }
+
+.hero-sub {
+  font-size: 1.2rem;
+  color: var(--muted);
+  max-width: 560px;
+  margin: 24px 0 40px;
+  font-weight: 300;
+  animation: fadeUp .6s .2s ease both;
+  line-height: 1.7;
+}
+
+.hero-actions {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  animation: fadeUp .6s .3s ease both;
+}
+
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 28px;
+  background: var(--gold);
+  color: #07070e;
+  border: none;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: 700;
+  font-family: var(--font-body);
+  cursor: pointer;
+  text-decoration: none;
+  transition: all .25s;
+  box-shadow: 0 0 30px rgba(245,166,35,.3);
+}
+.btn-primary:hover { background: var(--gold2); transform: translateY(-2px); box-shadow: 0 0 50px rgba(245,166,35,.4); }
+
+.btn-outline {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 28px;
+  background: transparent;
+  color: var(--text);
+  border: 1px solid rgba(255,255,255,.15);
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: 700;
+  font-family: var(--font-body);
+  cursor: pointer;
+  text-decoration: none;
+  transition: all .25s;
+}
+.btn-outline:hover { border-color: rgba(255,255,255,.4); transform: translateY(-2px); }
+
+/* ── Live Demo Terminal ────────────────────────────────────── */
+.hero-terminal {
+  position: absolute;
+  right: 5vw; top: 50%;
+  transform: translateY(-50%);
+  width: 480px;
+  animation: fadeUp .6s .4s ease both;
+}
+
+@media (max-width: 1100px) { .hero-terminal { display: none; } }
+
+.terminal {
+  background: #0c0c18;
+  border: 1px solid rgba(255,255,255,.1);
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 40px 80px rgba(0,0,0,.6), 0 0 0 1px rgba(255,255,255,.05), inset 0 1px 0 rgba(255,255,255,.07);
+}
+.terminal-bar {
+  display: flex; align-items: center; gap: 8px;
+  padding: 12px 16px;
+  background: rgba(255,255,255,.04);
+  border-bottom: 1px solid var(--border);
+}
+.tbar-dot { width: 11px; height: 11px; border-radius: 50%; }
+.tbar-dot.r { background: #ff5f57; }
+.tbar-dot.y { background: #febc2e; }
+.tbar-dot.g { background: #28c840; }
+.tbar-title { margin-left: auto; font-size: .7rem; color: var(--muted); font-family: var(--font-mono); }
+
+.terminal-body { padding: 20px; font-family: var(--font-mono); font-size: .8rem; line-height: 1.7; min-height: 320px; }
+.t-prompt { color: var(--teal); }
+.t-cmd { color: #e2e2f0; }
+.t-key { color: var(--gold2); }
+.t-val { color: #98d8c8; }
+.t-str { color: #c3e88d; }
+.t-num { color: #f78c6c; }
+.t-bool { color: #82aaff; }
+.t-null { color: var(--muted); }
+.t-comment { color: var(--muted); font-style: italic; }
+.t-line { display: block; }
+
+.cursor { display: inline-block; width: 8px; height: 14px; background: var(--teal); margin-left: 3px; animation: blink 1s infinite; vertical-align: middle; }
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+
+/* ── Stats bar ────────────────────────────────────────────── */
+.stats-bar {
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  padding: 28px 5vw;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+}
+@media (max-width: 700px) { .stats-bar { grid-template-columns: repeat(2,1fr); } }
+
+.stat-item { text-align: center; }
+.stat-num {
+  font-family: var(--font-display);
+  font-size: 2.5rem;
+  font-weight: 900;
+  color: var(--gold);
+  line-height: 1;
+}
+.stat-label { color: var(--muted); font-size: .8rem; text-transform: uppercase; letter-spacing: .06em; font-weight: 700; margin-top: 6px; }
+
+/* ── Section commons ──────────────────────────────────────── */
+section { padding: 100px 5vw; }
+.section-tag {
+  display: inline-block;
+  font-size: .7rem;
+  font-weight: 700;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 16px;
+}
+h2.section-title {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 4vw, 3.5rem);
+  font-weight: 900;
+  line-height: 1.1;
+  margin-bottom: 16px;
+}
+.section-sub { color: var(--muted); font-size: 1.1rem; font-weight: 300; max-width: 580px; line-height: 1.7; }
+
+/* ── Products ─────────────────────────────────────────────── */
+.products { background: var(--surface); }
+
+.products-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px;
+  margin-top: 60px;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+@media (max-width: 900px) { .products-grid { grid-template-columns: 1fr; } }
+
+.product-card {
+  background: var(--surface2);
+  padding: 48px;
+  position: relative;
+  overflow: hidden;
+  transition: background .3s;
+}
+.product-card:hover { background: #1a1a30; }
+.product-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+}
+.product-card.quotes::before { background: linear-gradient(90deg, var(--gold), var(--gold2)); }
+.product-card.ecom::before { background: linear-gradient(90deg, var(--teal), #00a86b); }
+
+.product-icon {
+  width: 56px; height: 56px;
+  border-radius: 14px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.5rem;
+  margin-bottom: 24px;
+}
+.product-icon.gold { background: rgba(245,166,35,.15); border: 1px solid rgba(245,166,35,.2); }
+.product-icon.teal { background: rgba(0,212,170,.12); border: 1px solid rgba(0,212,170,.2); }
+
+.product-card h3 {
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+.product-card p { color: var(--muted); font-size: .95rem; line-height: 1.7; margin-bottom: 28px; }
+
+.product-endpoint {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  background: rgba(255,255,255,.04);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-family: var(--font-mono);
+  font-size: .75rem;
+  color: var(--muted);
+  margin-bottom: 6px;
+  display: block;
+  width: fit-content;
+}
+.method { font-size: .65rem; font-weight: 600; padding: 2px 6px; border-radius: 4px; }
+.get  { background: rgba(0,212,170,.2); color: var(--teal); }
+.post { background: rgba(245,166,35,.2); color: var(--gold); }
+
+.product-endpoints { display: flex; flex-direction: column; gap: 8px; margin-bottom: 32px; }
+
+.product-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text);
+  text-decoration: none;
+  font-size: .9rem;
+  font-weight: 700;
+  letter-spacing: .03em;
+  transition: gap .2s;
+}
+.product-link:hover { gap: 14px; }
+
+/* ── Pricing ──────────────────────────────────────────────── */
+.pricing-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  margin-top: 60px;
+}
+@media (max-width: 900px) { .pricing-grid { grid-template-columns: 1fr; max-width: 400px; } }
+
+.plan-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 36px;
+  position: relative;
+  transition: transform .3s, box-shadow .3s;
+}
+.plan-card:hover { transform: translateY(-6px); box-shadow: 0 24px 60px rgba(0,0,0,.4); }
+
+.plan-card.featured {
+  background: linear-gradient(135deg, #111120 0%, #161628 100%);
+  border-color: rgba(245,166,35,.3);
+  box-shadow: 0 0 0 1px rgba(245,166,35,.15), 0 24px 60px rgba(0,0,0,.4);
+}
+
+.plan-badge {
+  position: absolute;
+  top: -12px; left: 50%; transform: translateX(-50%);
+  background: var(--gold);
+  color: #07070e;
+  font-size: .65rem;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  padding: 4px 14px;
+  border-radius: 99px;
+}
+
+.plan-name {
+  font-size: .7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .12em;
+  color: var(--muted);
+  margin-bottom: 16px;
+}
+.plan-card.featured .plan-name { color: var(--gold); }
+
+.plan-price {
+  font-family: var(--font-display);
+  font-size: 3.5rem;
+  font-weight: 900;
+  line-height: 1;
+  margin-bottom: 4px;
+}
+.plan-price sup { font-size: 1.5rem; font-weight: 700; vertical-align: top; margin-top: 8px; color: var(--muted); }
+.plan-period { color: var(--muted); font-size: .85rem; margin-bottom: 28px; }
+
+.plan-divider { height: 1px; background: var(--border); margin: 24px 0; }
+
+.plan-features { list-style: none; display: flex; flex-direction: column; gap: 12px; margin-bottom: 32px; }
+.plan-features li {
+  display: flex; align-items: flex-start; gap: 10px;
+  font-size: .9rem; color: var(--muted);
+}
+.plan-features li .check { color: var(--teal); font-size: .8rem; flex-shrink: 0; margin-top: 2px; }
+.plan-features li.active { color: var(--text); }
+.plan-features li.inactive { opacity: .35; }
+
+.btn-plan {
+  display: block;
+  width: 100%;
+  padding: 13px;
+  border-radius: 8px;
+  font-size: .9rem;
+  font-weight: 700;
+  font-family: var(--font-body);
+  cursor: pointer;
+  text-align: center;
+  text-decoration: none;
+  transition: all .2s;
+  letter-spacing: .03em;
+}
+.btn-plan-ghost { background: transparent; border: 1px solid var(--border); color: var(--text); }
+.btn-plan-ghost:hover { border-color: rgba(255,255,255,.3); }
+.btn-plan-gold  { background: var(--gold); border: none; color: #07070e; box-shadow: 0 0 20px rgba(245,166,35,.3); }
+.btn-plan-gold:hover { background: var(--gold2); transform: translateY(-1px); }
+.btn-plan-dark  { background: rgba(255,255,255,.06); border: 1px solid var(--border); color: var(--text); }
+.btn-plan-dark:hover { background: rgba(255,255,255,.1); }
+
+/* ── Live Demo ────────────────────────────────────────────── */
+.demo { background: var(--surface); }
+
+.demo-wrapper {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 40px;
+  margin-top: 60px;
+  align-items: start;
+}
+@media (max-width: 900px) { .demo-wrapper { grid-template-columns: 1fr; } }
+
+.demo-controls { display: flex; flex-direction: column; gap: 16px; }
+.demo-control-group label {
+  display: block;
+  font-size: .7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+.demo-select, .demo-input {
+  width: 100%;
+  padding: 10px 14px;
+  background: rgba(255,255,255,.04);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: .85rem;
+  outline: none;
+  transition: border .2s;
+}
+.demo-select:focus, .demo-input:focus { border-color: var(--gold); }
+.demo-select option { background: var(--surface2); }
+
+.btn-run {
+  padding: 12px 24px;
+  background: var(--gold);
+  border: none;
+  border-radius: 8px;
+  color: #07070e;
+  font-weight: 700;
+  font-size: .9rem;
+  font-family: var(--font-body);
+  cursor: pointer;
+  transition: all .2s;
+  display: flex; align-items: center; gap: 10px;
+}
+.btn-run:hover { background: var(--gold2); }
+.btn-run.loading { opacity: .7; cursor: wait; }
+
+.demo-response {
+  background: #0c0c18;
+  border: 1px solid rgba(255,255,255,.08);
+  border-radius: 14px;
+  overflow: hidden;
+  min-height: 400px;
+}
+.demo-response-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 16px;
+  background: rgba(255,255,255,.04);
+  border-bottom: 1px solid var(--border);
+}
+.response-status { font-size: .75rem; font-family: var(--font-mono); }
+.status-200 { color: var(--teal); }
+.status-err { color: var(--red); }
+.response-time { color: var(--muted); font-size: .7rem; font-family: var(--font-mono); }
+
+.demo-response-body {
+  padding: 20px;
+  font-family: var(--font-mono);
+  font-size: .78rem;
+  line-height: 1.8;
+  overflow-y: auto;
+  max-height: 440px;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+.json-key    { color: var(--gold2); }
+.json-str    { color: #c3e88d; }
+.json-num    { color: #f78c6c; }
+.json-bool   { color: #82aaff; }
+.json-null   { color: var(--muted); }
+.json-punct  { color: var(--muted); }
+
+/* ── How it works ─────────────────────────────────────────── */
+.steps-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 2px;
+  margin-top: 60px;
+  border-radius: 14px;
+  overflow: hidden;
+}
+@media (max-width: 900px) { .steps-grid { grid-template-columns: repeat(2,1fr); } }
+@media (max-width: 500px) { .steps-grid { grid-template-columns: 1fr; } }
+
+.step {
+  background: var(--surface);
+  padding: 40px 32px;
+  position: relative;
+}
+.step-num {
+  font-family: var(--font-display);
+  font-size: 4rem;
+  font-weight: 900;
+  color: rgba(255,255,255,.04);
+  line-height: 1;
+  margin-bottom: 20px;
+}
+.step-icon { font-size: 1.5rem; margin-bottom: 16px; }
+.step h4 {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+.step p { color: var(--muted); font-size: .9rem; line-height: 1.6; }
+
+/* ── Code snippet ─────────────────────────────────────────── */
+.code-tabs {
+  display: flex; gap: 2px;
+  margin-top: 60px;
+  background: var(--surface);
+  padding: 40px;
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  flex-wrap: wrap;
+  gap: 40px;
+  align-items: flex-start;
+}
+.code-info { flex: 1; min-width: 280px; }
+.code-block-wrap { flex: 1.5; min-width: 320px; }
+
+.lang-tabs { display: flex; gap: 2px; margin-bottom: 0; }
+.lang-tab {
+  padding: 8px 16px;
+  font-size: .75rem;
+  font-weight: 700;
+  font-family: var(--font-mono);
+  cursor: pointer;
+  border-radius: 6px 6px 0 0;
+  color: var(--muted);
+  background: transparent;
+  border: none;
+  transition: all .2s;
+}
+.lang-tab.active { background: #0c0c18; color: var(--gold); }
+
+.code-block {
+  background: #0c0c18;
+  border: 1px solid rgba(255,255,255,.08);
+  border-radius: 0 8px 8px 8px;
+  padding: 20px;
+  font-family: var(--font-mono);
+  font-size: .8rem;
+  line-height: 1.8;
+  color: #c3e88d;
+  overflow-x: auto;
+  white-space: pre;
+}
+.code-block .kw  { color: #82aaff; }
+.code-block .fn  { color: var(--gold2); }
+.code-block .st  { color: #c3e88d; }
+.code-block .cm  { color: var(--muted); font-style: italic; }
+.code-block .nu  { color: #f78c6c; }
+.code-block .va  { color: var(--teal); }
+
+/* ── Footer ───────────────────────────────────────────────── */
+footer {
+  border-top: 1px solid var(--border);
+  padding: 60px 5vw 40px;
+}
+.footer-top {
+  display: grid;
+  grid-template-columns: 1.5fr repeat(3, 1fr);
+  gap: 40px;
+  padding-bottom: 40px;
+  border-bottom: 1px solid var(--border);
+}
+@media (max-width: 800px) { .footer-top { grid-template-columns: 1fr 1fr; } }
+
+.footer-brand p { color: var(--muted); font-size: .9rem; margin-top: 12px; line-height: 1.6; max-width: 280px; }
+.footer-col h5 { font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); margin-bottom: 16px; }
+.footer-col a { display: block; color: var(--muted); text-decoration: none; font-size: .9rem; margin-bottom: 10px; transition: color .2s; }
+.footer-col a:hover { color: var(--text); }
+
+.footer-bottom {
+  display: flex; align-items: center; justify-content: space-between;
+  padding-top: 24px;
+  font-size: .8rem; color: var(--muted);
+}
+
+/* ── Animations ───────────────────────────────────────────── */
+@keyframes fadeUp {
+  from { opacity:0; transform:translateY(20px); }
+  to   { opacity:1; transform:translateY(0); }
+}
+.reveal {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity .6s ease, transform .6s ease;
+}
+.reveal.visible { opacity: 1; transform: translateY(0); }
+
+/* ── Testimonials ─────────────────────────────────────────── */
+.testimonials-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  margin-top: 60px;
+}
+@media (max-width: 900px) { .testimonials-grid { grid-template-columns: 1fr; } }
+
+.testi-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 32px;
+}
+.testi-quote {
+  font-size: .95rem;
+  color: var(--text);
+  line-height: 1.7;
+  margin-bottom: 24px;
+  font-style: italic;
+}
+.testi-quote::before { content: '"'; color: var(--gold); font-family: var(--font-display); font-size: 2rem; line-height: 0; vertical-align: -0.5rem; margin-right: 4px; }
+.testi-author { display: flex; align-items: center; gap: 12px; }
+.testi-avatar { width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, var(--gold), var(--teal)); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: .85rem; color: #07070e; flex-shrink: 0; }
+.testi-name { font-weight: 700; font-size: .9rem; }
+.testi-role { color: var(--muted); font-size: .8rem; }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="logo"><span class="logo-dot"></span> DennisCreatives API</a>
+  <div class="nav-links">
+    <a href="#products">Products</a>
+    <a href="#pricing">Pricing</a>
+    <a href="#demo">Playground</a>
+    <a href="docs.html">Docs</a>
+  </div>
+  <div class="nav-cta">
+    <a href="dashboard.html" class="btn-ghost-sm">Sign In</a>
+    <a href="dashboard.html" class="btn-gold-sm">Start Free →</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-glow"></div>
+  <div class="hero-glow2"></div>
+
+  <div class="hero-badge"><span class="badge-dot"></span> 2 APIs · 300+ Quotes · Production Ready</div>
+
+  <h1>APIs that<br><em>developers</em><br><span>love.</span></h1>
+
+  <p class="hero-sub">
+    Powerful REST APIs for your next project. Inspirational quotes, full e-commerce infrastructure. 
+    JWT auth, zero dependencies, deployed globally.
+  </p>
+
+  <div class="hero-actions">
+    <a href="dashboard.html" class="btn-primary">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+      Start for Free
+    </a>
+    <a href="#demo" class="btn-outline">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>
+      Live Demo
+    </a>
+  </div>
+
+  <!-- Terminal preview -->
+  <div class="hero-terminal">
+    <div class="terminal">
+      <div class="terminal-bar">
+        <div class="tbar-dot r"></div>
+        <div class="tbar-dot y"></div>
+        <div class="tbar-dot g"></div>
+        <span class="tbar-title">quotes-api · /api/v1/quotes/random</span>
+      </div>
+      <div class="terminal-body">
+        <span class="t-line"><span class="t-prompt">$</span> <span class="t-cmd">curl</span> https://api.denniscreatives.co.ke/api/v1/quotes/random</span>
+        <span class="t-line">&nbsp;</span>
+        <span class="t-line"><span class="t-key">{</span></span>
+        <span class="t-line">&nbsp;&nbsp;<span class="t-key">"success"</span>: <span class="t-bool">true</span>,</span>
+        <span class="t-line">&nbsp;&nbsp;<span class="t-key">"data"</span>: <span class="t-key">{</span></span>
+        <span class="t-line">&nbsp;&nbsp;&nbsp;&nbsp;<span class="t-key">"id"</span>: <span class="t-num">142</span>,</span>
+        <span class="t-line">&nbsp;&nbsp;&nbsp;&nbsp;<span class="t-key">"body"</span>: <span class="t-str">"The wound is the place where</span></span>
+        <span class="t-line"><span class="t-str">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;the light enters you."</span>,</span>
+        <span class="t-line">&nbsp;&nbsp;&nbsp;&nbsp;<span class="t-key">"author"</span>: <span class="t-key">{</span></span>
+        <span class="t-line">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="t-key">"name"</span>: <span class="t-str">"Rumi"</span>,</span>
+        <span class="t-line">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="t-key">"profession"</span>: <span class="t-str">"Poet &amp; Mystic"</span></span>
+        <span class="t-line">&nbsp;&nbsp;&nbsp;&nbsp;<span class="t-key">}</span>,</span>
+        <span class="t-line">&nbsp;&nbsp;&nbsp;&nbsp;<span class="t-key">"categories"</span>: [<span class="t-str">"Wisdom"</span>, <span class="t-str">"Life"</span>],</span>
+        <span class="t-line">&nbsp;&nbsp;&nbsp;&nbsp;<span class="t-key">"is_featured"</span>: <span class="t-bool">true</span></span>
+        <span class="t-line">&nbsp;&nbsp;<span class="t-key">}</span></span>
+        <span class="t-line"><span class="t-key">}</span><span class="cursor"></span></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats-bar">
+  <div class="stat-item reveal">
+    <div class="stat-num" data-count="300">0</div>
+    <div class="stat-label">Quotes Available</div>
+  </div>
+  <div class="stat-item reveal">
+    <div class="stat-num" data-count="50">0</div>
+    <div class="stat-label">Famous Authors</div>
+  </div>
+  <div class="stat-item reveal">
+    <div class="stat-num" data-count="15">0</div>
+    <div class="stat-label">Categories</div>
+  </div>
+  <div class="stat-item reveal">
+    <div class="stat-num" data-count="99">0</div>
+    <div class="stat-label">% Uptime SLA</div>
+  </div>
+</div>
+
+<!-- PRODUCTS -->
+<section class="products" id="products">
+  <div class="section-tag">Our APIs</div>
+  <h2 class="section-title">Two powerful APIs.<br>One platform.</h2>
+  <p class="section-sub">Everything you need — from inspirational content to a full e-commerce infrastructure.</p>
+
+  <div class="products-grid reveal">
+    <div class="product-card quotes">
+      <div class="product-icon gold">💬</div>
+      <h3>Quotes API</h3>
+      <p>300+ real inspirational quotes from 50 world-renowned authors. Search, filter by category, get random quotes, and manage favorites — all via clean JSON endpoints.</p>
+      <div class="product-endpoints">
+        <div class="product-endpoint"><span class="method get">GET</span> /api/v1/quotes/random</div>
+        <div class="product-endpoint"><span class="method get">GET</span> /api/v1/quotes/search?q=courage</div>
+        <div class="product-endpoint"><span class="method get">GET</span> /api/v1/categories/{slug}/quotes</div>
+        <div class="product-endpoint"><span class="method post">POST</span> /api/v1/quotes/{id}/like</div>
+      </div>
+      <a href="docs.html?api=quotes" class="product-link">Explore Quotes API <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a>
+    </div>
+
+    <div class="product-card ecom">
+      <div class="product-icon teal">🛒</div>
+      <h3>E-Commerce API</h3>
+      <p>Full e-commerce infrastructure — products, categories, orders, cart, payments (M-Pesa + Stripe), reviews, wishlists, coupons, and vendor management. Production-grade.</p>
+      <div class="product-endpoints">
+        <div class="product-endpoint"><span class="method get">GET</span> /api/v1/products?category=electronics</div>
+        <div class="product-endpoint"><span class="method post">POST</span> /api/v1/cart/items</div>
+        <div class="product-endpoint"><span class="method post">POST</span> /api/v1/orders/checkout</div>
+        <div class="product-endpoint"><span class="method post">POST</span> /api/v1/payments/mpesa/initiate</div>
+      </div>
+      <a href="docs.html?api=ecom" class="product-link">Explore E-Commerce API <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section id="how">
+  <div class="section-tag">Get Started</div>
+  <h2 class="section-title">From zero to production<br>in 4 steps.</h2>
+
+  <div class="steps-grid reveal">
+    <div class="step">
+      <div class="step-num">01</div>
+      <div class="step-icon">📝</div>
+      <h4>Create Account</h4>
+      <p>Sign up free. No credit card required. Get your API key instantly upon registration.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">02</div>
+      <div class="step-icon">🔑</div>
+      <h4>Get Your API Key</h4>
+      <p>Find your unique API key in the dashboard. Use it in the <code style="color:var(--gold);font-family:var(--font-mono);font-size:.8em">X-API-Key</code> header.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">03</div>
+      <div class="step-icon">⚡</div>
+      <h4>Make Your First Call</h4>
+      <p>Hit any endpoint and get clean JSON back in milliseconds. Zero setup, zero configuration.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">04</div>
+      <div class="step-icon">🚀</div>
+      <h4>Scale Up</h4>
+      <p>Upgrade your plan as you grow. Higher rate limits, priority support, and SLA guarantees.</p>
+    </div>
+  </div>
+</section>
+
+<!-- CODE EXAMPLES -->
+<section style="background:var(--surface)">
+  <div class="section-tag">Code Examples</div>
+  <h2 class="section-title">Integrate in minutes.</h2>
+  <div class="code-tabs reveal">
+    <div class="code-info">
+      <p class="section-sub" style="font-size:1rem">Clean, predictable JSON responses. Standard REST conventions. Works with any language or framework.</p>
+      <br>
+      <div style="display:flex;flex-direction:column;gap:10px;margin-top:8px">
+        <div style="display:flex;align-items:center;gap:10px;font-size:.9rem;color:var(--muted)"><span style="color:var(--teal)">✓</span> Consistent JSON format</div>
+        <div style="display:flex;align-items:center;gap:10px;font-size:.9rem;color:var(--muted)"><span style="color:var(--teal)">✓</span> Proper HTTP status codes</div>
+        <div style="display:flex;align-items:center;gap:10px;font-size:.9rem;color:var(--muted)"><span style="color:var(--teal)">✓</span> Pagination metadata included</div>
+        <div style="display:flex;align-items:center;gap:10px;font-size:.9rem;color:var(--muted)"><span style="color:var(--teal)">✓</span> CORS headers on all responses</div>
+        <div style="display:flex;align-items:center;gap:10px;font-size:.9rem;color:var(--muted)"><span style="color:var(--teal)">✓</span> JWT + API Key auth supported</div>
+      </div>
+    </div>
+
+    <div class="code-block-wrap">
+      <div class="lang-tabs">
+        <button class="lang-tab active" onclick="switchLang(this,'js')">JavaScript</button>
+        <button class="lang-tab" onclick="switchLang(this,'python')">Python</button>
+        <button class="lang-tab" onclick="switchLang(this,'php')">PHP</button>
+        <button class="lang-tab" onclick="switchLang(this,'curl')">cURL</button>
+      </div>
+      <div class="code-block" id="code-display"><span class="cm">// Fetch a random inspirational quote</span>
+<span class="kw">const</span> <span class="va">response</span> = <span class="kw">await</span> <span class="fn">fetch</span>(<span class="st">'https://api.denniscreatives.co.ke/api/v1/quotes/random'</span>, {
+  <span class="va">headers</span>: {
+    <span class="st">'X-API-Key'</span>: <span class="st">'qapi_your_key_here'</span>
+  }
+});
+
+<span class="kw">const</span> <span class="va">data</span> = <span class="kw">await</span> <span class="va">response</span>.<span class="fn">json</span>();
+console.<span class="fn">log</span>(<span class="va">data</span>.data.body);
+<span class="cm">// → "The wound is the place where the light enters you." — Rumi</span>
+
+<span class="cm">// Search quotes</span>
+<span class="kw">const</span> <span class="va">results</span> = <span class="kw">await</span> <span class="fn">fetch</span>(
+  <span class="st">`https://api.denniscreatives.co.ke/api/v1/quotes/search?q=courage&amp;per_page=5`</span>,
+  { <span class="va">headers</span>: { <span class="st">'X-API-Key'</span>: <span class="st">'qapi_your_key_here'</span> } }
+);
+</div>
+    </div>
+  </div>
+</section>
+
+<!-- LIVE DEMO -->
+<section class="demo" id="demo">
+  <div class="section-tag">API Playground</div>
+  <h2 class="section-title">Try it live.</h2>
+  <p class="section-sub">No signup needed for the demo. Hit real endpoints and see actual responses.</p>
+
+  <div class="demo-wrapper">
+    <div class="demo-controls reveal">
+      <div class="demo-control-group">
+        <label>API</label>
+        <select class="demo-select" id="demo-api">
+          <option value="quotes">Quotes API</option>
+        </select>
+      </div>
+      <div class="demo-control-group">
+        <label>Endpoint</label>
+        <select class="demo-select" id="demo-endpoint">
+          <option value="random">GET /quotes/random</option>
+          <option value="featured">GET /quotes/featured</option>
+          <option value="categories">GET /categories</option>
+          <option value="authors">GET /authors</option>
+          <option value="stats">GET /stats</option>
+        </select>
+      </div>
+      <div class="demo-control-group" id="search-group" style="display:none">
+        <label>Search Query</label>
+        <input type="text" class="demo-input" id="demo-search" placeholder="e.g. courage, wisdom...">
+      </div>
+      <div class="demo-control-group">
+        <label>API Base URL</label>
+        <input type="text" class="demo-input" id="demo-url" value="https://your-api-url.railway.app/api/v1" placeholder="Your deployed API URL">
+      </div>
+      <button class="btn-run" id="run-btn" onclick="runDemo()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        Run Request
+      </button>
+      <div style="margin-top:8px;padding:10px 14px;background:rgba(0,212,170,.08);border:1px solid rgba(0,212,170,.15);border-radius:8px;font-size:.78rem;color:var(--teal)">
+        💡 Enter your deployed API URL above to test live. Or run the demo API locally with <code style="font-family:var(--font-mono)">docker-compose up</code>
+      </div>
+    </div>
+
+    <div class="demo-response reveal">
+      <div class="demo-response-header">
+        <span class="response-status status-200" id="resp-status">● Ready</span>
+        <span class="response-time" id="resp-time"></span>
+      </div>
+      <div class="demo-response-body" id="resp-body">
+<span style="color:var(--muted);font-style:italic">// Configure your API URL and click "Run Request"
+// to see live responses from your deployed API.
+
+// Example response structure:
+{
+  "success": true,
+  "message": "Random quote(s)",
+  "data": {
+    "id": 35,
+    "body": "The wound is the place where the light enters you.",
+    "author": {
+      "name": "Rumi",
+      "slug": "rumi",
+      "profession": "Poet &amp; Mystic"
+    },
+    "categories": ["Wisdom", "Life"],
+    "is_featured": true,
+    "likes_count": 0
+  }
+}</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section id="pricing">
+  <div class="section-tag">Pricing</div>
+  <h2 class="section-title">Simple, transparent pricing.</h2>
+  <p class="section-sub">Start free. Scale as you grow. No hidden fees, no surprises.</p>
+
+  <div class="pricing-grid">
+    <!-- Free -->
+    <div class="plan-card reveal">
+      <div class="plan-name">Free</div>
+      <div class="plan-price"><sup>KES</sup>0</div>
+      <div class="plan-period">forever, no card needed</div>
+      <div class="plan-divider"></div>
+      <ul class="plan-features">
+        <li class="active"><span class="check">✓</span> 500 requests / month</li>
+        <li class="active"><span class="check">✓</span> Both APIs included</li>
+        <li class="active"><span class="check">✓</span> 1 API key</li>
+        <li class="active"><span class="check">✓</span> JSON responses</li>
+        <li class="active"><span class="check">✓</span> Community support</li>
+        <li class="inactive"><span class="check">✗</span> No rate limit bypass</li>
+        <li class="inactive"><span class="check">✗</span> No analytics dashboard</li>
+        <li class="inactive"><span class="check">✗</span> No SLA guarantee</li>
+      </ul>
+      <a href="dashboard.html" class="btn-plan btn-plan-ghost">Get Started Free</a>
+    </div>
+
+    <!-- Pro -->
+    <div class="plan-card featured reveal">
+      <div class="plan-badge">Most Popular</div>
+      <div class="plan-name">Pro</div>
+      <div class="plan-price"><sup>KES</sup>999</div>
+      <div class="plan-period">per month, billed monthly</div>
+      <div class="plan-divider"></div>
+      <ul class="plan-features">
+        <li class="active"><span class="check">✓</span> <strong>50,000</strong> requests / month</li>
+        <li class="active"><span class="check">✓</span> Both APIs included</li>
+        <li class="active"><span class="check">✓</span> 5 API keys</li>
+        <li class="active"><span class="check">✓</span> Real-time analytics</li>
+        <li class="active"><span class="check">✓</span> Priority email support</li>
+        <li class="active"><span class="check">✓</span> 99.5% uptime SLA</li>
+        <li class="active"><span class="check">✓</span> Webhooks support</li>
+        <li class="inactive"><span class="check">✗</span> No dedicated server</li>
+      </ul>
+      <a href="dashboard.html" class="btn-plan btn-plan-gold">Start Pro — KES 999/mo</a>
+    </div>
+
+    <!-- Enterprise -->
+    <div class="plan-card reveal">
+      <div class="plan-name">Enterprise</div>
+      <div class="plan-price" style="font-size:2.5rem">Custom</div>
+      <div class="plan-period">tailored to your needs</div>
+      <div class="plan-divider"></div>
+      <ul class="plan-features">
+        <li class="active"><span class="check">✓</span> <strong>Unlimited</strong> requests</li>
+        <li class="active"><span class="check">✓</span> All APIs + custom builds</li>
+        <li class="active"><span class="check">✓</span> Unlimited API keys</li>
+        <li class="active"><span class="check">✓</span> Advanced analytics + logs</li>
+        <li class="active"><span class="check">✓</span> Dedicated support (WhatsApp)</li>
+        <li class="active"><span class="check">✓</span> 99.9% SLA guarantee</li>
+        <li class="active"><span class="check">✓</span> Custom endpoints</li>
+        <li class="active"><span class="check">✓</span> On-premise deployment</li>
+      </ul>
+      <a href="mailto:creatives.dennis@gmail.com" class="btn-plan btn-plan-dark">Contact Dennis →</a>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section style="background:var(--surface)">
+  <div class="section-tag">Testimonials</div>
+  <h2 class="section-title">Loved by developers.</h2>
+
+  <div class="testimonials-grid">
+    <div class="testi-card reveal">
+      <p class="testi-quote">The Quotes API saved me hours of data work. Clean endpoints, great documentation, and the random quote feature is perfect for my morning dashboard app.</p>
+      <div class="testi-author">
+        <div class="testi-avatar">JK</div>
+        <div>
+          <div class="testi-name">James Kariuki</div>
+          <div class="testi-role">Frontend Developer, Nairobi</div>
+        </div>
+      </div>
+    </div>
+    <div class="testi-card reveal">
+      <p class="testi-quote">Built our entire mobile e-commerce app backend on the E-Commerce API. M-Pesa integration works flawlessly. Would pay 10x the price.</p>
+      <div class="testi-author">
+        <div class="testi-avatar">AO</div>
+        <div>
+          <div class="testi-name">Amina Odhiambo</div>
+          <div class="testi-role">Mobile Developer, Mombasa</div>
+        </div>
+      </div>
+    </div>
+    <div class="testi-card reveal">
+      <p class="testi-quote">Deployed to Railway in under 10 minutes. The Docker setup is flawless. DennisCreatives clearly knows production deployments.</p>
+      <div class="testi-author">
+        <div class="testi-avatar">PM</div>
+        <div>
+          <div class="testi-name">Peter Mwangi</div>
+          <div class="testi-role">DevOps Engineer, Kisumu</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section style="text-align:center;padding:120px 5vw;position:relative;overflow:hidden">
+  <div style="position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%, rgba(245,166,35,.07) 0%, transparent 70%);pointer-events:none"></div>
+  <div class="section-tag">Get Started</div>
+  <h2 class="section-title reveal" style="max-width:600px;margin:0 auto 24px">Ready to build<br>something great?</h2>
+  <p style="color:var(--muted);font-size:1.1rem;margin-bottom:40px;font-weight:300" class="reveal">Join developers using DennisCreatives APIs. Free forever, upgrade when ready.</p>
+  <div style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap" class="reveal">
+    <a href="dashboard.html" class="btn-primary" style="font-size:1.05rem;padding:16px 36px">
+      Create Free Account
+    </a>
+    <a href="docs.html" class="btn-outline" style="font-size:1.05rem;padding:16px 36px">
+      Read the Docs
+    </a>
+  </div>
+  <p style="margin-top:24px;color:var(--muted);font-size:.85rem">No credit card · Instant access · Deploy in minutes</p>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-top">
+    <div class="footer-brand">
+      <a href="#" class="logo" style="font-size:1.1rem"><span class="logo-dot"></span> DennisCreatives API</a>
+      <p>Powerful APIs built by developers, for developers. Based in Nairobi, Kenya. Serving the world.</p>
+      <div style="margin-top:16px;display:flex;gap:14px">
+        <a href="mailto:creatives.dennis@gmail.com" style="color:var(--muted);font-size:.85rem;text-decoration:none">📧 creatives.dennis@gmail.com</a>
+      </div>
+      <div style="margin-top:6px">
+        <a href="tel:+254729437395" style="color:var(--muted);font-size:.85rem;text-decoration:none">📱 0729 437 395</a>
+      </div>
+    </div>
+    <div class="footer-col">
+      <h5>Products</h5>
+      <a href="docs.html?api=quotes">Quotes API</a>
+      <a href="docs.html?api=ecom">E-Commerce API</a>
+      <a href="dashboard.html">API Dashboard</a>
+      <a href="docs.html">Documentation</a>
+    </div>
+    <div class="footer-col">
+      <h5>Developers</h5>
+      <a href="docs.html">API Reference</a>
+      <a href="#demo">Playground</a>
+      <a href="dashboard.html">API Keys</a>
+      <a href="#pricing">Pricing</a>
+    </div>
+    <div class="footer-col">
+      <h5>Company</h5>
+      <a href="mailto:creatives.dennis@gmail.com">Contact</a>
+      <a href="#">Terms of Service</a>
+      <a href="#">Privacy Policy</a>
+      <a href="#">Status Page</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2025 DennisCreatives Data Solutions Ltd · Kahawa Sukari, Nairobi</span>
+    <span>Built with ♥ in Kenya 🇰🇪</span>
+  </div>
+</footer>
+
+<script>
+// ── Counter animation ────────────────────────────────────
+function animateCounter(el, target) {
+  let start = 0;
+  const dur = 1500;
+  const step = timestamp => {
+    if (!start) start = timestamp;
+    const progress = Math.min((timestamp - start) / dur, 1);
+    el.textContent = Math.floor(progress * target) + (el.dataset.suffix || '');
+    if (progress < 1) requestAnimationFrame(step);
+    else el.textContent = target + (el.dataset.suffix || '');
+  };
+  requestAnimationFrame(step);
+}
+
+// ── Reveal on scroll ─────────────────────────────────────
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('visible');
+      // Trigger counters
+      e.target.querySelectorAll('[data-count]').forEach(el => {
+        animateCounter(el, parseInt(el.dataset.count));
+      });
+      observer.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.1 });
+
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+// Trigger stats bar counters separately
+const statsObserver = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      document.querySelectorAll('[data-count]').forEach(el => {
+        animateCounter(el, parseInt(el.dataset.count));
+      });
+      statsObserver.disconnect();
+    }
+  });
+}, { threshold: 0.3 });
+const statsBar = document.querySelector('.stats-bar');
+if (statsBar) statsObserver.observe(statsBar);
+
+// ── Language switcher ─────────────────────────────────────
+const codeExamples = {
+  js: `<span class="cm">// Fetch a random inspirational quote</span>
+<span class="kw">const</span> <span class="va">response</span> = <span class="kw">await</span> <span class="fn">fetch</span>(<span class="st">'https://your-api.railway.app/api/v1/quotes/random'</span>, {
+  <span class="va">headers</span>: { <span class="st">'X-API-Key'</span>: <span class="st">'qapi_your_key_here'</span> }
+});
+<span class="kw">const</span> <span class="va">{ data }</span> = <span class="kw">await</span> <span class="va">response</span>.<span class="fn">json</span>();
+console.<span class="fn">log</span>(<span class="va">data</span>.body); <span class="cm">// "The wound is the place..."</span>`,
+
+  python: `<span class="cm"># pip install requests</span>
+<span class="kw">import</span> <span class="va">requests</span>
+
+<span class="va">headers</span> = {<span class="st">"X-API-Key"</span>: <span class="st">"qapi_your_key_here"</span>}
+<span class="va">res</span> = requests.<span class="fn">get</span>(
+    <span class="st">"https://your-api.railway.app/api/v1/quotes/random"</span>,
+    headers=<span class="va">headers</span>
+)
+<span class="va">quote</span> = <span class="va">res</span>.<span class="fn">json</span>()[<span class="st">"data"</span>]
+<span class="fn">print</span>(<span class="va">quote</span>[<span class="st">"body"</span>], <span class="st">"—"</span>, <span class="va">quote</span>[<span class="st">"author"</span>][<span class="st">"name"</span>])`,
+
+  php: `<span class="va">$ch</span> = <span class="fn">curl_init</span>(<span class="st">'https://your-api.railway.app/api/v1/quotes/random'</span>);
+<span class="fn">curl_setopt_array</span>(<span class="va">$ch</span>, [
+    CURLOPT_RETURNTRANSFER => <span class="kw">true</span>,
+    CURLOPT_HTTPHEADER     => [<span class="st">'X-API-Key: qapi_your_key_here'</span>]
+]);
+<span class="va">$data</span> = <span class="fn">json_decode</span>(<span class="fn">curl_exec</span>(<span class="va">$ch</span>), <span class="kw">true</span>);
+<span class="kw">echo</span> <span class="va">$data</span>[<span class="st">'data'</span>][<span class="st">'body'</span>];
+<span class="cm">// → "The wound is the place where the light enters you."</span>`,
+
+  curl: `<span class="cm"># Get a random quote</span>
+<span class="fn">curl</span> <span class="st">-H</span> <span class="st">"X-API-Key: qapi_your_key_here"</span> \
+  https://your-api.railway.app/api/v1/quotes/random
+
+<span class="cm"># Search quotes</span>
+<span class="fn">curl</span> <span class="st">-H</span> <span class="st">"X-API-Key: qapi_your_key_here"</span> \
+  <span class="st">"https://your-api.railway.app/api/v1/quotes/search?q=wisdom&per_page=5"</span>
+
+<span class="cm"># Get all categories</span>
+<span class="fn">curl</span> https://your-api.railway.app/api/v1/categories`
+};
+
+function switchLang(tab, lang) {
+  document.querySelectorAll('.lang-tab').forEach(t => t.classList.remove('active'));
+  tab.classList.add('active');
+  document.getElementById('code-display').innerHTML = codeExamples[lang];
+}
+
+// ── Live Demo ─────────────────────────────────────────────
+document.getElementById('demo-endpoint').addEventListener('change', function() {
+  const showSearch = this.value === 'search';
+  document.getElementById('search-group').style.display = showSearch ? 'block' : 'none';
+});
+
+async function runDemo() {
+  const base     = document.getElementById('demo-url').value.trim().replace(/\/$/, '');
+  const endpoint = document.getElementById('demo-endpoint').value;
+  const search   = document.getElementById('demo-search').value;
+  const btn      = document.getElementById('run-btn');
+
+  if (!base) {
+    document.getElementById('resp-body').textContent = '// Please enter your API URL above';
+    return;
+  }
+
+  const endpointMap = {
+    random:     `${base}/quotes/random`,
+    featured:   `${base}/quotes/featured?limit=3`,
+    categories: `${base}/categories`,
+    authors:    `${base}/authors?per_page=5`,
+    stats:      `${base}/stats`,
+    search:     `${base}/quotes/search?q=${encodeURIComponent(search)}&per_page=3`,
+  };
+
+  const url = endpointMap[endpoint];
+  btn.classList.add('loading');
+  btn.querySelector('svg').style.display = 'none';
+  btn.childNodes[1].textContent = ' Sending...';
+
+  const t0 = performance.now();
+  try {
+    const res  = await fetch(url, { headers: { 'Accept': 'application/json' } });
+    const ms   = Math.round(performance.now() - t0);
+    const data = await res.json();
+
+    document.getElementById('resp-status').className = res.ok ? 'response-status status-200' : 'response-status status-err';
+    document.getElementById('resp-status').textContent = `● ${res.status} ${res.statusText}`;
+    document.getElementById('resp-time').textContent = `${ms}ms`;
+    document.getElementById('resp-body').innerHTML = syntaxHighlight(JSON.stringify(data, null, 2));
+  } catch(e) {
+    document.getElementById('resp-status').className = 'response-status status-err';
+    document.getElementById('resp-status').textContent = '● Connection Error';
+    document.getElementById('resp-time').textContent = '';
+    document.getElementById('resp-body').textContent = `// Could not connect to: ${url}\n// Check your API URL and make sure the API is running.`;
+  } finally {
+    btn.classList.remove('loading');
+    btn.querySelector('svg').style.display = '';
+    btn.childNodes[1].textContent = ' Run Request';
+  }
+}
+
+function syntaxHighlight(json) {
+  return json
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/("(\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+\-]?\d+)?)/g, match => {
+      let cls = 'json-num';
+      if (/^"/.test(match)) { cls = /:$/.test(match) ? 'json-key' : 'json-str'; }
+      else if (/true|false/.test(match)) cls = 'json-bool';
+      else if (/null/.test(match)) cls = 'json-null';
+      return `<span class="${cls}">${match}</span>`;
+    });
+}
+</script>
+</body>
+</html>
